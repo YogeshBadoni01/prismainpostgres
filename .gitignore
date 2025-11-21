@@ -1,0 +1,10 @@
+# Dependencies
+/node_modules
+/dist
+
+# Compiled TypeScript/Generated Files
+/src/generated/prisma
+
+# Environment Variables
+.env
+.env.*
