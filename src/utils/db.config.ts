@@ -11,18 +11,18 @@ const prisma = new PrismaClient({
 })
 
 const main = async() => {
-  const user = await prisma.user.create ({
-    data:{
-      id:2,
-      name:"radheShyam1",
-      email:"radheShyam1@gmail.com",
-      password:"bhagwan1",
-    },
-    select: { id: true, email: true, name: true, createdAt: true },
+  // const user = await prisma.user.create ({
+  //   data:{
+  //     id:1,
+  //     name:"radheShyam",
+  //     email:"radheShyam@gmail.com",
+  //     password:"bhagwan",
+  //   },
+  //   select: { id: true, email: true, name: true, createdAt: true },
 
-  });
+  // });
 
-  console.log("usre",user)
+  // console.log("usre",user)
 }
 
 main()
