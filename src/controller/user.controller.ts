@@ -9,52 +9,56 @@ import {userValidation,userCreationValidation} from "../validation/user.validati
 const saltRound = 10;
 
 const UserController = {
-  createUser: async (req: Request, res: Response) => {
-    
-    //validate User
-    const { error } = userCreationValidation.validate(req.body);
-    
-    if (error) {
-      return handleValidationError(error, res);
+  createUser: async (req:Request,res:Response) => {
+
+    const {error} = userCreationValidation.validate(req.body)
+
+    if(error){
+      handleValidationError(error,res)
     }
-    
+
     try {
-      //get data from req body
-      const { name, email, password } = req.body;
       
-      const existingUser = await prisma.user.findUnique({
-        where: {
-          email: email,
-        },
-      });
+      const {name,email,password} = req.body;
       
-      //response User exist already
-      if (existingUser) {
-        return APIResponse(res, 400, "User is already exist",{ email :existingUser.email});
+      const existingUser = await prisma.user.findFirst(
+        {
+          where:{
+            email
+          }
+        }
+      )
+      
+      if(existingUser){
+        return APIResponse(res,400,"User already exist with this email",{email:existingUser.email})
       }
       
-      // hash password
-      const hasPassword = await bcrypt.hash(password, saltRound);
-      console.log("hasPassword",hasPassword)
+      const hashPassword = await bcrypt.hash(password,saltRound)
       
-      console.log("route here")
-      //insert to database
-      const createUser = await prisma.user.create({
-        data: {
-          name,
-          email,
-          password: hasPassword,
+      const newUser = await prisma.user.create(
+        {
+          data:{
+            name,
+            email,
+            password:hashPassword
+          },
+          select : {id:true,name:true,email:true,createdAt:true,updatedAt:true}
         },
-        select: { id: true, email: true, name: true, createdAt: true },
-      });
+      )
       
-      console.log("createUser",createUser)
-
-     return  APIResponse(res, 201, "User created Successfully", createUser);
+      // const { password:_password, ...Data } = newUser;
+      
+      if(newUser){
+        return APIResponse(res,201,"User Create Successuly",newUser)
+      }
+      
     } catch (error) {
-      console.log("create user error",error)
-      return APIResponse(res, 500, "Error while creating User", error);
+      console.error("Error while creating a user",error)
+      return APIResponse(res,500,"Error while creating a user",error)
     }
+
+
+    
   },
 
   getUser: async (req: Request, res: Response) => {
